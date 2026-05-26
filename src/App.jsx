@@ -9,6 +9,9 @@ import ReportsPage from './pages/ReportsPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import AccessPage from './pages/AccessPage.jsx';
+import LettersPage from './pages/LettersPage.jsx';
+import InventoryPage from './pages/InventoryPage.jsx';
+import UsersPage from './pages/UsersPage.jsx';
 import AppShell from './components/layout/AppShell.jsx';
 import { useApp } from './context/AppContext.jsx';
 
@@ -23,6 +26,9 @@ const pages = {
   notifications: NotificationsPage,
   profile: ProfilePage,
   access: AccessPage,
+  letters: LettersPage,
+  inventory: InventoryPage,
+  users: UsersPage,
 };
 
 export default function App() {

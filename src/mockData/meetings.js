@@ -24,10 +24,10 @@ export const meetings = [
     title: 'Procurement and Spares Follow-up',
     date: '2026-06-03',
     time: '11:15',
-    venue: 'Admin Block Meeting Room',
+    venue: 'Coordination Block Meeting Room',
     priority: 'Medium',
     description: 'Track procurement milestones for spares and vendor clarifications.',
-    attendees: ['Admin', 'Stores', 'Finance', 'Technical Coordination'],
+    attendees: ['Stores', 'Finance', 'Technical Coordination'],
   },
   {
     id: 'MAC-206',

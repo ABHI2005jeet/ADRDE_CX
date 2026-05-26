@@ -19,7 +19,7 @@ export default function ReportsPage() {
     [agendas, selectedMeeting],
   );
   const summary =
-    'The meeting reviewed pending agenda items, department action ownership, document status, and reporting milestones for the MAC workflow.';
+    'The meeting reviewed pending agenda items, department action ownership, document status, and reporting milestones for the internal workflow.';
 
   const downloadReport = () => {
     downloadMeetingReport({
@@ -38,7 +38,7 @@ export default function ReportsPage() {
         title="Downloadable Report System"
       />
 
-      {!canViewReports ? <PermissionNotice>Reports are available to Admin, Para Head, and Staff roles.</PermissionNotice> : null}
+      {!canViewReports ? <PermissionNotice>Reports are available to Para Head, Scientist, Technical Engineer, and Staff roles.</PermissionNotice> : null}
 
       {canViewReports && selectedMeeting ? (
         <section className="mt-6 grid gap-6 xl:grid-cols-[360px_1fr]">

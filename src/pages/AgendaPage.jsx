@@ -44,7 +44,7 @@ export default function AgendaPage() {
         title="Agenda Management"
       />
 
-      {!canApprove ? <PermissionNotice>Agenda approval is available to Admin and Para Head roles.</PermissionNotice> : null}
+      {!canApprove ? <PermissionNotice>Agenda approval is available to Para Head and Scientist roles.</PermissionNotice> : null}
 
       <section className="surface mt-6 overflow-hidden">
         <div className="grid gap-3 border-b border-slate-200 p-5 dark:border-slate-800 md:grid-cols-[1fr_180px_180px]">

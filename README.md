@@ -1,19 +1,19 @@
-# ADRDE Agra - MAC Meeting Agenda Dashboard
+# ADRDE Agra Internal Dashboard Portal
 
-A professional React + Tailwind CSS prototype for an internal ADRDE meeting agenda management module. The app currently uses mock JSON-style data only and includes backend placeholder folders for future API integration.
+A professional React + Tailwind CSS prototype for an internal ADRDE/DRDO-inspired workflow portal. The app uses mock local state only and keeps placeholder backend folders for later API integration.
 
 ## Features
 
-- Dummy login with role selection
-- Role-aware navigation and actions
-- Dashboard metrics, charts, notifications, and activity feed
-- Meeting creation, editing, and deletion using mock state
-- Agenda search, filters, and approval workflow
-- Monthly calendar with meeting-date highlights
-- Visual meeting workflow timeline
-- Mock document upload center
-- Downloadable PDF-style meeting report generator
-- Profile and role access pages
+- Dummy employee login with role selection
+- Horizontal government/enterprise style navigation with dropdown menus
+- Role-aware mock permissions for Para Head, Scientist, Technical Engineer, Staff, Intern, and Contractual Worker
+- Dashboard metrics, charts, activity feed, notifications, calendar snapshot, and workflow timeline
+- Meeting creation, editing, deletion, search, and filters
+- Document upload simulation, preview, download, search, and filters
+- Letter creation, approval, search, and filters
+- Inventory item addition/request workflow, search, and filters
+- User management view, role switching, and permission matrix
+- Downloadable mock PDF meeting report
 - Light and dark mode
 - Responsive layout
 
@@ -22,9 +22,24 @@ A professional React + Tailwind CSS prototype for an internal ADRDE meeting agen
 - React
 - Tailwind CSS
 - Vite
-- Mock local data, no backend/database
+- Mock JSON/local state only
 
-## Project Structure
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+## Build
+
+```bash
+npm run build
+```
+
+## Structure
 
 ```text
 src/
@@ -41,31 +56,3 @@ backend_placeholder/
   controllers/
   models/
 ```
-
-## Demo Login
-
-Use any non-empty username and password, then pick a role:
-
-| Role | Capabilities (prototype) |
-|------|------------------------|
-| **Admin** | Create/edit/delete meetings, manage users, upload documents |
-| **Para Head** | Approve agendas, view and download reports |
-| **Staff** | View meetings, manage assigned tasks, documents |
-| **Employee** | View meetings, submit suggestions |
-
-## Run Locally
-
-```bash
-npm install
-npm run dev
-```
-
-Open the URL shown in the terminal (typically `http://localhost:5173`).
-
-## Build
-
-```bash
-npm run build
-```
-
-The Vite config uses a relative base path, so the static build is friendly to Vercel and GitHub Pages style hosting.

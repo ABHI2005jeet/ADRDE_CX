@@ -63,7 +63,7 @@ ET`;
 
 export function downloadMeetingReport({ meeting, attendees, agendas, summary }) {
   const lines = [
-    'ADRDE Agra - MAC Meeting Report',
+    'ADRDE Agra - Internal Meeting Report',
     '',
     `Meeting Title: ${meeting.title}`,
     `Meeting ID: ${meeting.id}`,

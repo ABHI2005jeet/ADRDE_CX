@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Badge from '../components/ui/Badge.jsx';
 import Button from '../components/ui/Button.jsx';
+import Icon from '../components/ui/Icon.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import PermissionNotice from '../components/ui/PermissionNotice.jsx';
@@ -22,12 +23,26 @@ function inferType(fileName) {
 }
 
 export default function DocumentsPage() {
-  const { addActivity, currentUser, documents, setDocuments } = useApp();
+  const { addActivity, addNotification, currentUser, documents, setDocuments } = useApp();
   const [file, setFile] = useState(null);
   const [previewDocument, setPreviewDocument] = useState(null);
+  const [query, setQuery] = useState('');
+  const [type, setType] = useState('All');
+  const [status, setStatus] = useState('All');
   const canUpload = can(currentUser, 'upload_document');
   const canPreview = can(currentUser, 'preview_document');
   const canDownload = can(currentUser, 'download_document');
+
+  const filteredDocuments = useMemo(() => {
+    return documents.filter((document) => {
+      const searchable = `${document.id} ${document.name} ${document.type} ${document.status}`.toLowerCase();
+      return (
+        searchable.includes(query.toLowerCase()) &&
+        (type === 'All' || document.type === type) &&
+        (status === 'All' || document.status === status)
+      );
+    });
+  }, [documents, query, status, type]);
 
   const handleUpload = (event) => {
     event.preventDefault();
@@ -43,6 +58,7 @@ export default function DocumentsPage() {
 
     setDocuments((items) => [document, ...items]);
     addActivity(`Document uploaded: ${file.name}`);
+    addNotification('Document uploaded', `${file.name} added to the document center.`, 'Document');
     setFile(null);
     event.currentTarget.reset();
   };
@@ -67,7 +83,7 @@ export default function DocumentsPage() {
         title="Document Center"
       />
 
-      {!canUpload ? <PermissionNotice>Document upload is available to Admin users in this prototype.</PermissionNotice> : null}
+      {!canUpload ? <PermissionNotice>Document upload is available to Para Head, Scientist, and Technical Engineer roles.</PermissionNotice> : null}
 
       <section className="mt-6 grid gap-6 xl:grid-cols-[380px_1fr]">
         <form className="surface p-5" onSubmit={handleUpload}>
@@ -93,6 +109,26 @@ export default function DocumentsPage() {
           <div className="border-b border-slate-200 p-5 dark:border-slate-800">
             <h2 className="text-base font-semibold text-slate-950 dark:text-white">Uploaded Documents</h2>
           </div>
+          <div className="grid gap-3 border-b border-slate-200 p-5 dark:border-slate-800 md:grid-cols-[1fr_160px_180px]">
+            <label className="relative block">
+              <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input className="field pl-9" onChange={(event) => setQuery(event.target.value)} placeholder="Search documents" value={query} />
+            </label>
+            <select className="field" onChange={(event) => setType(event.target.value)} value={type}>
+              {['All', 'PDF', 'DOC', 'Image'].map((item) => (
+                <option key={item} value={item}>
+                  {item} Type
+                </option>
+              ))}
+            </select>
+            <select className="field" onChange={(event) => setStatus(event.target.value)} value={status}>
+              {['All', 'Approved', 'Under Review', 'Pending'].map((item) => (
+                <option key={item} value={item}>
+                  {item} Status
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-left dark:divide-slate-800">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
@@ -105,7 +141,7 @@ export default function DocumentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {documents.map((document) => (
+                {filteredDocuments.map((document) => (
                   <tr key={document.id}>
                     <td className="px-5 py-4 text-sm font-semibold text-slate-900 dark:text-white">{document.name}</td>
                     <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{document.type}</td>

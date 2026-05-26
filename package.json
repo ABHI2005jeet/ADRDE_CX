@@ -1,8 +1,8 @@
 {
-  "name": "adrde-mac-agenda-dashboard",
+  "name": "adrde-internal-dashboard-portal",
   "version": "0.1.0",
   "private": true,
-  "description": "Professional React + Tailwind prototype for ADRDE Agra MAC meeting agenda management.",
+  "description": "Professional React + Tailwind prototype for ADRDE Agra internal workflow management.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

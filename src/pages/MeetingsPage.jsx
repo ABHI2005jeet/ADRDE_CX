@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Badge from '../components/ui/Badge.jsx';
 import Button from '../components/ui/Button.jsx';
+import Icon from '../components/ui/Icon.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import PermissionNotice from '../components/ui/PermissionNotice.jsx';
 import { useApp } from '../context/AppContext.jsx';
@@ -18,16 +19,24 @@ const emptyForm = {
 };
 
 export default function MeetingsPage() {
-  const { addActivity, currentUser, meetings, setMeetings } = useApp();
+  const { addActivity, addNotification, currentUser, meetings, setMeetings } = useApp();
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
+  const [query, setQuery] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('All');
   const canCreate = can(currentUser, 'create_meeting');
   const canEdit = can(currentUser, 'edit_meeting');
   const canDelete = can(currentUser, 'delete_meeting');
 
   const sortedMeetings = useMemo(
-    () => [...meetings].sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)),
-    [meetings],
+    () =>
+      [...meetings]
+        .filter((meeting) => {
+          const searchable = `${meeting.id} ${meeting.title} ${meeting.venue} ${meeting.description}`.toLowerCase();
+          return searchable.includes(query.toLowerCase()) && (priorityFilter === 'All' || meeting.priority === priorityFilter);
+        })
+        .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)),
+    [meetings, priorityFilter, query],
   );
 
   const updateField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
@@ -45,15 +54,17 @@ export default function MeetingsPage() {
     if (editingId) {
       setMeetings((items) => items.map((meeting) => (meeting.id === editingId ? { ...meeting, ...form } : meeting)));
       addActivity(`Meeting ${editingId} updated`);
+      addNotification('Meeting modified', `${editingId} was updated by ${currentUser.role}.`, 'Meeting');
     } else {
       setMeetings((items) => [
         {
           ...form,
-          attendees: ['MAC Secretariat', currentUser.department],
+          attendees: ['Portal Secretariat', currentUser.department],
         },
         ...items,
       ]);
       addActivity(`Meeting ${form.id} created`);
+      addNotification('Meeting created', `${form.id} scheduled by ${currentUser.role}.`, 'Meeting');
     }
 
     resetForm();
@@ -75,18 +86,19 @@ export default function MeetingsPage() {
   const deleteMeeting = (meetingId) => {
     setMeetings((items) => items.filter((meeting) => meeting.id !== meetingId));
     addActivity(`Meeting ${meetingId} deleted`);
+    addNotification('Meeting deleted', `${meetingId} removed from the schedule.`, 'Meeting');
     if (editingId === meetingId) resetForm();
   };
 
   return (
     <div className="animate-fade-in">
       <PageHeader
-        description="Create, update, and maintain MAC meeting schedules with priority and venue details."
+        description="Create, update, and maintain internal meeting schedules with priority and venue details."
         eyebrow="Scheduling"
         title="Meeting Management"
       />
 
-      {!canCreate ? <PermissionNotice>Meeting creation is available to Admin users in this prototype.</PermissionNotice> : null}
+      {!canCreate ? <PermissionNotice>Meeting creation is available to Para Head, Scientist, and Technical Engineer roles.</PermissionNotice> : null}
 
       <section className="mt-6 grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
         <form className="surface p-5" onSubmit={handleSubmit}>
@@ -154,6 +166,20 @@ export default function MeetingsPage() {
         </form>
 
         <section className="space-y-4">
+          <div className="surface grid gap-3 p-4 md:grid-cols-[1fr_180px]">
+            <label className="relative block">
+              <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input className="field pl-9" onChange={(event) => setQuery(event.target.value)} placeholder="Search meetings" value={query} />
+            </label>
+            <select className="field" onChange={(event) => setPriorityFilter(event.target.value)} value={priorityFilter}>
+              {['All', 'Critical', 'High', 'Medium', 'Low'].map((priority) => (
+                <option key={priority} value={priority}>
+                  {priority} Priority
+                </option>
+              ))}
+            </select>
+          </div>
+
           {sortedMeetings.map((meeting) => (
             <article key={meeting.id} className="surface p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
