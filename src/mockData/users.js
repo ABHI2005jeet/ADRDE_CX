@@ -16,7 +16,7 @@ export const users = [
   {
     id: 'USR-003',
     name: 'Rohan Verma',
-    role: 'Technical Engineer',
+    role: 'Technical Engineer / Officer',
     department: 'Instrumentation',
     status: 'Active',
   },

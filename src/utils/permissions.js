@@ -1,4 +1,26 @@
 export const rolePermissions = {
+  Admin: [
+    'view_meetings',
+    'create_meeting',
+    'edit_meeting',
+    'delete_meeting',
+    'approve_agenda',
+    'upload_document',
+    'preview_document',
+    'download_document',
+    'create_letter',
+    'approve_letter',
+    'manage_inventory',
+    'inventory_requests',
+    'manage_users',
+    'switch_roles',
+    'view_reports',
+    'download_reports',
+    'view_tasks',
+    'manage_tasks',
+    'submit_suggestion',
+    'view_notifications',
+  ],
   'Para Head': [
     'view_meetings',
     'create_meeting',
@@ -33,7 +55,7 @@ export const rolePermissions = {
     'view_notifications',
     'switch_roles',
   ],
-  'Technical Engineer': [
+  'Technical Engineer / Officer': [
     'view_meetings',
     'create_meeting',
     'upload_document',

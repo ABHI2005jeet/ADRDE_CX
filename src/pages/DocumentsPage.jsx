@@ -6,6 +6,7 @@ import Modal from '../components/ui/Modal.jsx';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import PermissionNotice from '../components/ui/PermissionNotice.jsx';
 import { useApp } from '../context/AppContext.jsx';
+import { apiPost } from '../services/apiClient.js';
 import { formatDate } from '../utils/formatters.js';
 import { can } from '../utils/permissions.js';
 
@@ -23,7 +24,7 @@ function inferType(fileName) {
 }
 
 export default function DocumentsPage() {
-  const { addActivity, addNotification, currentUser, documents, setDocuments } = useApp();
+  const { addActivity, addNotification, currentUser, documents, setDocuments, token } = useApp();
   const [file, setFile] = useState(null);
   const [previewDocument, setPreviewDocument] = useState(null);
   const [query, setQuery] = useState('');
@@ -44,17 +45,38 @@ export default function DocumentsPage() {
     });
   }, [documents, query, status, type]);
 
-  const handleUpload = (event) => {
+  const handleUpload = async (event) => {
     event.preventDefault();
     if (!file || !canUpload) return;
 
-    const document = {
+    let document = {
       id: `DOC-${Date.now().toString().slice(-4)}`,
       name: file.name,
       type: inferType(file.name),
       uploadDate: new Date().toISOString().slice(0, 10),
       status: 'Under Review',
     };
+
+    if (token) {
+      try {
+        const body = new FormData();
+        body.append('file', file);
+        body.append('department', currentUser.department || '');
+        body.append('documentType', inferType(file.name));
+        const response = await apiPost('/documents/upload', body, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        document = {
+          id: response.data._id || response.data.id || document.id,
+          name: response.data.originalName || file.name,
+          type: inferType(file.name),
+          uploadDate: new Date(response.data.createdAt || Date.now()).toISOString().slice(0, 10),
+          status: response.data.approvalStatus || 'Pending',
+        };
+      } catch {
+        addNotification('Upload fallback', 'Backend upload unavailable. Document saved in local portal state.', 'Document');
+      }
+    }
 
     setDocuments((items) => [document, ...items]);
     addActivity(`Document uploaded: ${file.name}`);

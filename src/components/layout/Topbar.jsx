@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import adrdeLogo from '../../assets/adrde-logo-real.png';
 import drdoLogo from '../../assets/drdo-logo.svg';
 import { useApp } from '../../context/AppContext.jsx';
@@ -89,6 +90,16 @@ const navItems = [
       { label: 'Messages', page: 'notifications' },
     ],
   },
+  {
+    id: 'inbox',
+    label: 'Inbox',
+    page: 'inbox',
+    items: [
+      { label: 'Internal Mail', page: 'inbox' },
+      { label: 'Chats', page: 'inbox' },
+      { label: 'Team Messages', page: 'inbox' },
+    ],
+  },
 ];
 
 const activeGroups = {
@@ -100,6 +111,24 @@ const activeGroups = {
   users: ['users', 'access'],
   reports: ['reports'],
   notifications: ['notifications'],
+  inbox: ['inbox'],
+};
+
+const pagePaths = {
+  dashboard: '/',
+  meetings: '/meetings',
+  agendas: '/agendas',
+  calendar: '/calendar',
+  timeline: '/timeline',
+  documents: '/documents',
+  letters: '/letters',
+  inventory: '/inventory',
+  users: '/users',
+  access: '/users',
+  reports: '/reports',
+  notifications: '/notifications',
+  inbox: '/inbox',
+  profile: '/profile',
 };
 
 const portalTargets = [
@@ -119,11 +148,15 @@ const portalTargets = [
   { label: 'Roles and Permissions', page: 'users' },
   { label: 'Reports', page: 'reports' },
   { label: 'Notifications', page: 'notifications' },
+  { label: 'Internal Mail', page: 'inbox' },
+  { label: 'Chats', page: 'inbox' },
+  { label: 'Team Messages', page: 'inbox' },
   { label: 'Profile', page: 'profile' },
 ];
 
 export default function Topbar() {
   const { activePage, currentUser, logout, setActivePage, theme, toggleTheme } = useApp();
+  const routerNavigate = useNavigate();
   const [openMenu, setOpenMenu] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -140,6 +173,7 @@ export default function Topbar() {
     setActivePage(page);
     setOpenMenu(null);
     setSearchOpen(false);
+    routerNavigate(pagePaths[page] || '/');
   };
 
   const submitSearch = (event) => {
@@ -236,9 +270,12 @@ export default function Topbar() {
                   <p className="text-sm font-semibold text-slate-950 dark:text-white">{currentUser.name}</p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{currentUser.role}</p>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{currentUser.department}</p>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="mt-4 grid grid-cols-3 gap-2">
                     <Button onClick={() => { setProfileOpen(false); navigate('profile'); }} size="sm" variant="secondary">
                       Profile
+                    </Button>
+                    <Button onClick={() => { setProfileOpen(false); navigate('profile'); }} size="sm" variant="secondary">
+                      Settings
                     </Button>
                     <Button icon="logout" onClick={logout} size="sm" variant="ghost">
                       Logout

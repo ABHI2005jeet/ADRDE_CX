@@ -21,8 +21,8 @@ export default function ReportsPage() {
   const summary =
     'The meeting reviewed pending agenda items, department action ownership, document status, and reporting milestones for the internal workflow.';
 
-  const downloadReport = () => {
-    downloadMeetingReport({
+  const downloadReport = async () => {
+    await downloadMeetingReport({
       meeting: selectedMeeting,
       attendees: selectedMeeting.attendees,
       agendas: meetingAgendas,

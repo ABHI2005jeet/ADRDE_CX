@@ -9,8 +9,13 @@ import { formatDate } from '../utils/formatters.js';
 import { can, permissionLabels, rolePermissions } from '../utils/permissions.js';
 
 export default function ProfilePage() {
-  const { addActivity, currentUser } = useApp();
+  const { addActivity, currentUser, updateProfile } = useApp();
   const [suggestion, setSuggestion] = useState('');
+  const [profileForm, setProfileForm] = useState({
+    fullName: currentUser.name,
+    department: currentUser.department,
+    contact: currentUser.contact || currentUser.phone || '',
+  });
   const permissions = rolePermissions[currentUser.role] || [];
 
   const fields = [
@@ -26,6 +31,14 @@ export default function ProfilePage() {
     if (!suggestion.trim()) return;
     addActivity(`Suggestion submitted: ${suggestion.slice(0, 60)}`, currentUser.role);
     setSuggestion('');
+  };
+
+  const submitProfile = async (event) => {
+    event.preventDefault();
+    const result = await updateProfile(profileForm);
+    if (result.ok) {
+      addActivity(`Profile updated: ${profileForm.fullName}`, currentUser.role);
+    }
   };
 
   return (
@@ -59,6 +72,39 @@ export default function ProfilePage() {
         </article>
 
         <div className="space-y-6">
+          <form className="surface p-6" onSubmit={submitProfile}>
+            <h2 className="text-base font-semibold text-slate-950 dark:text-white">Edit Profile</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="label mb-2 block">Name</span>
+                <input
+                  className="field"
+                  onChange={(event) => setProfileForm((current) => ({ ...current, fullName: event.target.value }))}
+                  value={profileForm.fullName}
+                />
+              </label>
+              <label className="block">
+                <span className="label mb-2 block">Department</span>
+                <input
+                  className="field"
+                  onChange={(event) => setProfileForm((current) => ({ ...current, department: event.target.value }))}
+                  value={profileForm.department}
+                />
+              </label>
+              <label className="block">
+                <span className="label mb-2 block">Contact Info</span>
+                <input
+                  className="field"
+                  onChange={(event) => setProfileForm((current) => ({ ...current, contact: event.target.value }))}
+                  value={profileForm.contact}
+                />
+              </label>
+            </div>
+            <Button className="mt-4" icon="edit" type="submit">
+              Save Profile
+            </Button>
+          </form>
+
           <article className="surface p-6">
             <h2 className="text-base font-semibold text-slate-950 dark:text-white">Access Permissions</h2>
             <div className="mt-5 flex flex-wrap gap-2">

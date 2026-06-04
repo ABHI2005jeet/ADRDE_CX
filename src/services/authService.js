@@ -1,13 +1,21 @@
 export const portalRoles = [
+  'Admin',
   'Para Head',
   'Scientist',
-  'Technical Engineer',
+  'Technical Engineer / Officer',
   'Staff',
   'Intern',
   'Contractual Worker',
 ];
 
 export const profileByRole = {
+  Admin: {
+    name: 'Abhijeet Kumar',
+    employeeId: 'ADRDE-ADMIN-001',
+    department: 'Administration',
+    email: 'abhijeet.kumar@adrde.local',
+    phone: '',
+  },
   'Para Head': {
     name: 'Group Captain S. Mehra',
     employeeId: 'ADRDE-PH-014',
@@ -22,7 +30,7 @@ export const profileByRole = {
     email: 'scientist@adrde.local',
     phone: '+91-562-240-0101',
   },
-  'Technical Engineer': {
+  'Technical Engineer / Officer': {
     name: 'Rohan Verma',
     employeeId: 'ADRDE-TE-246',
     department: 'Instrumentation',

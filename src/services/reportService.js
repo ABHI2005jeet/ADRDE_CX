@@ -1,93 +1,63 @@
-function escapePdfText(value) {
-  return String(value).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+function addSection(doc, title, lines, y) {
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text(title, 18, y);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+
+  const text = Array.isArray(lines) ? lines : [lines];
+  const wrapped = text.flatMap((line) => doc.splitTextToSize(String(line || '-'), 174));
+  doc.text(wrapped, 18, y + 8);
+  return y + 12 + wrapped.length * 5;
 }
 
-function wrapLine(line, maxLength = 88) {
-  const words = String(line).split(' ');
-  const lines = [];
-  let current = '';
+export async function downloadMeetingReport({ meeting, attendees = [], agendas = [], summary = '' }) {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const generatedAt = new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date());
 
-  words.forEach((word) => {
-    if (`${current} ${word}`.trim().length > maxLength) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = `${current} ${word}`.trim();
-    }
-  });
+  doc.setFillColor(12, 45, 86);
+  doc.rect(0, 0, 210, 28, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text('ADRDE Agra Internal Meeting Report', 18, 17);
 
-  if (current) lines.push(current);
-  return lines;
-}
+  doc.setTextColor(33, 37, 41);
+  doc.setFontSize(11);
+  doc.text(`Generated: ${generatedAt}`, 18, 38);
+  doc.text(`Meeting ID: ${meeting.id}`, 18, 46);
+  doc.text(`Title: ${meeting.title}`, 18, 54);
+  doc.text(`Date/Time: ${meeting.date} ${meeting.time}`, 18, 62);
+  doc.text(`Venue: ${meeting.venue}`, 18, 70);
+  doc.text(`Status: ${meeting.status || 'Draft'}`, 18, 78);
 
-function buildSimplePdf(lines) {
-  const safeLines = lines.flatMap((line) => wrapLine(line));
-  const textCommands = safeLines
-    .map((line, index) => {
-      const command = `(${escapePdfText(line)}) Tj`;
-      return index === 0 ? command : `0 -16 Td ${command}`;
-    })
-    .join('\n');
+  let y = 92;
+  y = addSection(doc, 'Participants', attendees.join(', '), y);
+  y = addSection(
+    doc,
+    'Agenda',
+    agendas.length ? agendas.map((agenda, index) => `${index + 1}. ${agenda.topic} - ${agenda.status}`) : 'No agenda items attached.',
+    y + 4,
+  );
+  y = addSection(doc, 'Summary', summary || meeting.description || 'No summary entered.', y + 4);
+  y = addSection(doc, 'Approval Details', meeting.approvalDetails || 'Workflow data is stored with the meeting record when approvals are completed.', y + 4);
 
-  const content = `BT
-/F1 18 Tf
-50 790 Td
-${textCommands}
-ET`;
+  if (y > 260) {
+    doc.addPage();
+    y = 24;
+  }
+  doc.setDrawColor(190, 198, 210);
+  doc.line(18, y + 8, 192, y + 8);
+  doc.setFontSize(9);
+  doc.setTextColor(90, 99, 112);
+  doc.text('ADRDE Agra - Internal monitoring and workflow management portal', 18, y + 16);
 
-  const objects = [
-    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
-    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
-    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n',
-    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
-    `5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`,
-  ];
-
-  let pdf = '%PDF-1.4\n';
-  const offsets = [0];
-  objects.forEach((object) => {
-    offsets.push(pdf.length);
-    pdf += object;
-  });
-
-  const xrefStart = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n`;
-  pdf += '0000000000 65535 f \n';
-  offsets.slice(1).forEach((offset) => {
-    pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
-  });
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
-  return pdf;
-}
-
-export function downloadMeetingReport({ meeting, attendees, agendas, summary }) {
-  const lines = [
-    'ADRDE Agra - Internal Meeting Report',
-    '',
-    `Meeting Title: ${meeting.title}`,
-    `Meeting ID: ${meeting.id}`,
-    `Date and Time: ${meeting.date} ${meeting.time}`,
-    `Venue: ${meeting.venue}`,
-    '',
-    'Attendees:',
-    attendees.join(', '),
-    '',
-    'Agenda:',
-    ...agendas.map((agenda, index) => `${index + 1}. ${agenda.topic} - ${agenda.status}`),
-    '',
-    'Summary:',
-    summary,
-  ];
-
-  const pdf = buildSimplePdf(lines);
-  const blob = new Blob([pdf], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${meeting.id}-mac-report.pdf`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  doc.save(`${meeting.id || 'meeting'}-report.pdf`);
 }
